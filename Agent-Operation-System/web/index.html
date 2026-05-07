@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>MiMO 多Agent运营系统</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <link href="https://unpkg.com/element-plus/dist/index.css" rel="stylesheet">
+    <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+    <style>
+        body{margin:0;background:#f5f7fa}
+        .container{padding:20px;max-width:1200px;margin:0 auto}
+        .header{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:20px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+        .card{background:white;border-radius:8px;margin:20px 0;padding:20px}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="container">
+        <div class="header">
+            <h2>MiMO 多Agent运营自动化系统</h2>
+            <el-button type="success" @click="window.open('/api/download/project','_blank')">📥 下载完整代码</el-button>
+        </div>
+
+        <el-card>
+            <el-button type="primary" @click="createTask">创建任务</el-button>
+            <el-table :data="taskList" border>
+                <el-table-column label="ID" prop="id"></el-table-column>
+                <el-table-column label="任务名" prop="task_name"></el-table-column>
+                <el-table-column label="状态" prop="task_status"></el-table-column>
+                <el-table-column label="操作">
+                    <template #default="scope">
+                        <el-button size="small" type="success" @click="runTask(scope.row.id)">立即执行</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </el-card>
+    </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+createApp({
+    data(){return{taskList:[]}},
+    mounted(){this.loadTask()},
+    methods:{
+        async loadTask(){
+            const res = await axios.get('/api/task/list')
+            this.taskList = res.data.data
+        },
+        async createTask(){
+            await axios.post('/api/task/create',{name:"测试任务",type:"全链路",platform:"小红书"})
+            this.loadTask()
+        },
+        async runTask(id){
+            await axios.post(`/api/task/run/${id}`)
+            ElMessage.success('任务执行中')
+        }
+    }
+}).use(ElementPlus).mount('#app')
+</script>
+</body>
+</html>
